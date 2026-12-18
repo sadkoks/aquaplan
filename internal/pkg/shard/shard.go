@@ -8,9 +8,6 @@ import (
 
 const Algorithm = "fnv32a(aquarium_id) % shard_count"
 
-// Router назначает PostgreSQL-шард по aquarium_id.
-// Одинаковая функция используется aquarium-service и schedule-service,
-// чтобы задачи ухода лежали на том же индексе шарда, что и аквариум.
 type Router struct {
 	count int
 }
