@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package aquarium.v1;
+
+option go_package = "github.com/aquariumcare/planner/internal/pb/aquariumv1;aquariumv1";
+
+// AquariumService — синхронный контракт между микросервисами.
+// schedule-service вызывает GetTank / ListTanks по gRPC.
+service AquariumService {
+  rpc GetTank(GetTankRequest) returns (GetTankResponse);
+  rpc ListTanks(ListTanksRequest) returns (ListTanksResponse);
+  rpc GetShard(GetShardRequest) returns (GetShardResponse);
+}
+
+message Tank {
+  string id = 1;
+  string owner_id = 2;
+  string name = 3;
+  double volume_liters = 4;
+  string tank_type = 5;
+  int32 shard_index = 6;
+  repeated Inhabitant inhabitants = 7;
+}
+
+message Inhabitant {
+  string id = 1;
+  string species = 2;
+  int32 count = 3;
+  string notes = 4;
+}
+
+message GetTankRequest {
+  string id = 1;
+}
+
+message GetTankResponse {
+  Tank tank = 1;
+}
+
+message ListTanksRequest {
+  string owner_id = 1;
+}
+
+message ListTanksResponse {
+  repeated Tank tanks = 1;
+}
+
+message GetShardRequest {
+  string aquarium_id = 1;
+}
+
+message GetShardResponse {
+  string aquarium_id = 1;
+  int32 shard_index = 2;
+  int32 shard_count = 3;
+  string algorithm = 4;
+}

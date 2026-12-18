@@ -1,0 +1,248 @@
+openapi: 3.0.3
+info:
+  title: AquaPlan API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: gateway / aquarium-service
+  - url: http://localhost:8081
+    description: schedule-service напрямую
+tags:
+  - name: tanks
+  - name: parameters
+  - name: schedules
+  - name: tasks
+paths:
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        "200":
+          description: ok
+  /api/v1/tanks:
+    get:
+      tags: [tanks]
+      summary: Список аквариумов владельца
+      parameters:
+        - in: header
+          name: X-Owner-Id
+          schema: { type: string, default: demo }
+      responses:
+        "200":
+          description: список
+    post:
+      tags: [tanks]
+      summary: Создать аквариум (публикует Kafka tank.created)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TankCreate"
+            example:
+              name: Тропический 120л
+              volume_liters: 120
+              tank_type: freshwater
+      responses:
+        "201":
+          description: создан
+  /api/v1/tanks/{id}:
+    get:
+      tags: [tanks]
+      summary: Получить аквариум (Redis cache)
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      responses:
+        "200": { description: ok }
+        "404": { description: not found }
+    put:
+      tags: [tanks]
+      summary: Обновить аквариум
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TankCreate"
+      responses:
+        "200": { description: ok }
+    delete:
+      tags: [tanks]
+      summary: Удалить аквариум
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      responses:
+        "204": { description: deleted }
+  /api/v1/tanks/{id}/shard:
+    get:
+      tags: [tanks]
+      summary: Показать назначение шарда
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      responses:
+        "200":
+          description: shard assignment
+  /api/v1/tanks/{id}/inhabitants:
+    get:
+      tags: [tanks]
+      summary: Обитатели
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      responses:
+        "200": { description: ok }
+    post:
+      tags: [tanks]
+      summary: Добавить обитателя
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Inhabitant"
+      responses:
+        "201": { description: created }
+  /api/v1/tanks/{id}/inhabitants/{iid}:
+    delete:
+      tags: [tanks]
+      summary: Удалить обитателя
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+        - in: path
+          name: iid
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: deleted }
+  /api/v1/tanks/{id}/parameters:
+    get:
+      tags: [parameters]
+      summary: История параметров воды
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      responses:
+        "200": { description: ok }
+    post:
+      tags: [parameters]
+      summary: Записать замер
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaterParameters"
+      responses:
+        "201": { description: created }
+  /api/v1/tanks/{id}/schedules:
+    get:
+      tags: [schedules]
+      summary: Планы ухода (schedule-service)
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      responses:
+        "200": { description: ok }
+    post:
+      tags: [schedules]
+      summary: Создать план (gRPC GetTank к aquarium-service)
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleCreate"
+      responses:
+        "201": { description: created }
+  /api/v1/tanks/{id}/tasks:
+    get:
+      tags: [tasks]
+      summary: Задачи по аквариуму
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+        - in: query
+          name: status
+          schema: { type: string }
+      responses:
+        "200": { description: ok }
+  /api/v1/tanks/{id}/history:
+    get:
+      tags: [tasks]
+      summary: История выполненных задач
+      parameters:
+        - $ref: "#/components/parameters/TankID"
+      responses:
+        "200": { description: ok }
+  /api/v1/reminders:
+    get:
+      tags: [tasks]
+      summary: Напоминания (просроченные и текущие задачи)
+      parameters:
+        - in: query
+          name: tank_id
+          schema: { type: string }
+      responses:
+        "200": { description: ok }
+  /api/v1/tasks/{id}/complete:
+    post:
+      tags: [tasks]
+      summary: Отметить задачу выполненной (Kafka task.completed)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tank_id: { type: string }
+                notes: { type: string }
+      responses:
+        "200": { description: ok }
+  /api/v1/scanner/run:
+    post:
+      tags: [tasks]
+      summary: Сканировать due-задачи и опубликовать Kafka task.due
+      responses:
+        "200": { description: ok }
+components:
+  parameters:
+    TankID:
+      in: path
+      name: id
+      required: true
+      schema: { type: string }
+  schemas:
+    TankCreate:
+      type: object
+      required: [name, volume_liters, tank_type]
+      properties:
+        name: { type: string }
+        volume_liters: { type: number }
+        tank_type: { type: string, enum: [freshwater, marine, brackish] }
+        owner_id: { type: string }
+    Inhabitant:
+      type: object
+      properties:
+        species: { type: string }
+        count: { type: integer }
+        notes: { type: string }
+    WaterParameters:
+      type: object
+      properties:
+        ph: { type: number }
+        temperature_c: { type: number }
+        ammonia: { type: number }
+        nitrite: { type: number }
+        nitrate: { type: number }
+        kh: { type: number }
+        gh: { type: number }
+    ScheduleCreate:
+      type: object
+      properties:
+        kind: { type: string, enum: [water_change, feeding, filter, tests] }
+        interval_hours: { type: integer }

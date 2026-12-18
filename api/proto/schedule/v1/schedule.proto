@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package schedule.v1;
+
+option go_package = "github.com/aquariumcare/planner/internal/pb/schedulev1;schedulev1";
+
+service ScheduleService {
+  rpc ListDueTasks(ListDueTasksRequest) returns (ListDueTasksResponse);
+  rpc CompleteTask(CompleteTaskRequest) returns (CompleteTaskResponse);
+}
+
+message CareTask {
+  string id = 1;
+  string tank_id = 2;
+  string schedule_id = 3;
+  string kind = 4;
+  string status = 5;
+  string due_at = 6;
+  int32 shard_index = 7;
+}
+
+message ListDueTasksRequest {
+  string tank_id = 1;
+}
+
+message ListDueTasksResponse {
+  repeated CareTask tasks = 1;
+}
+
+message CompleteTaskRequest {
+  string task_id = 1;
+  string tank_id = 2;
+  string notes = 3;
+}
+
+message CompleteTaskResponse {
+  CareTask task = 1;
+}
