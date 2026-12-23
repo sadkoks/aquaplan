@@ -9,7 +9,7 @@ import (
 	"github.com/aquariumcare/planner/internal/pkg/shard"
 )
 
-// SeedDemo создаёт два демо-аквариума на разных шардах.
+// SeedDemo создаёт два демо-аквариума на разных шардах
 func SeedDemo(ctx context.Context, svc *Service, router *shard.Router, now time.Time) ([]domain.Tank, error) {
 	freshID := IDForShard(router, 0, "fresh")
 	marineID := IDForShard(router, 1, "marine")

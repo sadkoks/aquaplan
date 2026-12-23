@@ -10,8 +10,6 @@ import (
 	"github.com/aquariumcare/planner/internal/pkg/shard"
 )
 
-// MemoryRepository хранит данные в памяти с той же маршрутизацией по aquarium_id,
-// что и PostgreSQL-шарды. Используется в unit-тестах и как эталон шардирования.
 type MemoryRepository struct {
 	mu     sync.Mutex
 	router *shard.Router
