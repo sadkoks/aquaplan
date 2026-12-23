@@ -8,68 +8,68 @@ import (
 
 func ValidateTank(t Tank) error {
 	if strings.TrimSpace(t.Name) == "" {
-		return fmt.Errorf("name is required")
+		return fmt.Errorf("укажите название")
 	}
 	if t.VolumeLiters <= 0 {
-		return fmt.Errorf("volume_liters must be > 0")
+		return fmt.Errorf("объём должен быть больше 0")
 	}
 	if strings.TrimSpace(t.OwnerID) == "" {
-		return fmt.Errorf("owner_id is required")
+		return fmt.Errorf("укажите владельца")
 	}
 	if _, ok := AllowedTankTypes()[t.TankType]; !ok {
-		return fmt.Errorf("invalid tank_type %q", t.TankType)
+		return fmt.Errorf("недопустимый тип аквариума %q", t.TankType)
 	}
 	return nil
 }
 
 func ValidateInhabitant(in Inhabitant) error {
 	if strings.TrimSpace(in.TankID) == "" {
-		return fmt.Errorf("tank_id is required")
+		return fmt.Errorf("укажите идентификатор аквариума")
 	}
 	if strings.TrimSpace(in.Species) == "" {
-		return fmt.Errorf("species is required")
+		return fmt.Errorf("укажите вид обитателя")
 	}
 	if in.Count <= 0 {
-		return fmt.Errorf("count must be > 0")
+		return fmt.Errorf("количество должно быть больше 0")
 	}
 	return nil
 }
 
 func ValidateParameters(p WaterParameters) error {
 	if strings.TrimSpace(p.TankID) == "" {
-		return fmt.Errorf("tank_id is required")
+		return fmt.Errorf("укажите идентификатор аквариума")
 	}
 	if p.MeasuredAt.IsZero() {
-		return fmt.Errorf("measured_at is required")
+		return fmt.Errorf("укажите дату замера")
 	}
 	if p.PH != nil && (*p.PH < 0 || *p.PH > 14) {
-		return fmt.Errorf("invalid ph")
+		return fmt.Errorf("недопустимое значение pH")
 	}
 	return nil
 }
 
 func ValidateSchedule(s CareSchedule) error {
 	if strings.TrimSpace(s.TankID) == "" {
-		return fmt.Errorf("tank_id is required")
+		return fmt.Errorf("укажите идентификатор аквариума")
 	}
 	if _, ok := AllowedKinds()[s.Kind]; !ok {
-		return fmt.Errorf("invalid kind %q", s.Kind)
+		return fmt.Errorf("недопустимый вид ухода %q", s.Kind)
 	}
 	if s.IntervalHours <= 0 {
-		return fmt.Errorf("interval_hours must be > 0")
+		return fmt.Errorf("интервал должен быть больше 0")
 	}
 	if s.NextDueAt.IsZero() {
-		return fmt.Errorf("next_due_at is required")
+		return fmt.Errorf("укажите дату следующего ухода")
 	}
 	return nil
 }
 
 func ValidateTaskComplete(task CareTask) error {
 	if task.ID == "" {
-		return fmt.Errorf("task_id is required")
+		return fmt.Errorf("укажите идентификатор задачи")
 	}
 	if task.Status == TaskCompleted {
-		return fmt.Errorf("task already completed")
+		return fmt.Errorf("задача уже выполнена")
 	}
 	return nil
 }

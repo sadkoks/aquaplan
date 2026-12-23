@@ -44,7 +44,7 @@ func (r *Repository) GetTank(ctx context.Context, id string) (domain.Tank, error
 		FROM tanks WHERE id = $1
 	`, id).Scan(&t.ID, &t.OwnerID, &t.Name, &t.VolumeLiters, &t.TankType, &t.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.Tank{}, fmt.Errorf("tank not found")
+		return domain.Tank{}, fmt.Errorf("аквариум не найден")
 	}
 	if err != nil {
 		return domain.Tank{}, err
@@ -100,7 +100,7 @@ func (r *Repository) UpdateTank(ctx context.Context, t domain.Tank) error {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("tank not found")
+		return fmt.Errorf("аквариум не найден")
 	}
 	return nil
 }
@@ -115,7 +115,7 @@ func (r *Repository) DeleteTank(ctx context.Context, id string) error {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("tank not found")
+		return fmt.Errorf("аквариум не найден")
 	}
 	return nil
 }
@@ -169,7 +169,7 @@ func (r *Repository) RemoveInhabitant(ctx context.Context, tankID, inhabitantID 
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("inhabitant not found")
+		return fmt.Errorf("обитатель не найден")
 	}
 	return nil
 }

@@ -73,7 +73,7 @@ func (m *MemoryRepository) GetSchedule(_ context.Context, tankID, scheduleID str
 			return s, nil
 		}
 	}
-	return domain.CareSchedule{}, fmt.Errorf("schedule not found")
+	return domain.CareSchedule{}, fmt.Errorf("расписание не найдено")
 }
 
 func (m *MemoryRepository) UpdateSchedule(_ context.Context, s domain.CareSchedule) error {
@@ -91,7 +91,7 @@ func (m *MemoryRepository) UpdateSchedule(_ context.Context, s domain.CareSchedu
 			return nil
 		}
 	}
-	return fmt.Errorf("schedule not found")
+	return fmt.Errorf("расписание не найдено")
 }
 
 func (m *MemoryRepository) CreateTask(_ context.Context, t domain.CareTask) error {
@@ -119,7 +119,7 @@ func (m *MemoryRepository) GetTask(_ context.Context, tankID, taskID string) (do
 				return t, nil
 			}
 		}
-		return domain.CareTask{}, fmt.Errorf("task not found")
+		return domain.CareTask{}, fmt.Errorf("задача не найдена")
 	}
 	for idx, byTank := range m.tasks {
 		for _, list := range byTank {
@@ -131,7 +131,7 @@ func (m *MemoryRepository) GetTask(_ context.Context, tankID, taskID string) (do
 			}
 		}
 	}
-	return domain.CareTask{}, fmt.Errorf("task not found")
+	return domain.CareTask{}, fmt.Errorf("задача не найдена")
 }
 
 func (m *MemoryRepository) ListTasks(_ context.Context, tankID string, statuses []string) ([]domain.CareTask, error) {
@@ -174,7 +174,7 @@ func (m *MemoryRepository) UpdateTask(_ context.Context, t domain.CareTask) erro
 			return nil
 		}
 	}
-	return fmt.Errorf("task not found")
+	return fmt.Errorf("задача не найдена")
 }
 
 func (m *MemoryRepository) ListDueAcrossShards(_ context.Context, now time.Time, statuses []string) ([]domain.CareTask, error) {

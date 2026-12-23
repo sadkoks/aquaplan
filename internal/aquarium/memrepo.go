@@ -10,12 +10,14 @@ import (
 	"github.com/aquariumcare/planner/internal/pkg/shard"
 )
 
+// MemoryRepository хранит данные в памяти с той же маршрутизацией по aquarium_id,
+// что и PostgreSQL-шарды. Используется в unit-тестах и как эталон шардирования.
 type MemoryRepository struct {
-	mu          sync.Mutex
-	router      *shard.Router
-	tanks       map[int]map[string]domain.Tank
-	inhabitants map[int]map[string][]domain.Inhabitant
-	parameters  map[int]map[string][]domain.WaterParameters
+	mu           sync.Mutex
+	router       *shard.Router
+	tanks        map[int]map[string]domain.Tank
+	inhabitants  map[int]map[string][]domain.Inhabitant
+	parameters   map[int]map[string][]domain.WaterParameters
 }
 
 func NewMemoryRepository(router *shard.Router) *MemoryRepository {
@@ -48,7 +50,7 @@ func (m *MemoryRepository) CreateTank(_ context.Context, t domain.Tank) error {
 		return err
 	}
 	if _, ok := m.tanks[idx][t.ID]; ok {
-		return fmt.Errorf("tank already exists")
+		return fmt.Errorf("аквариум уже существует")
 	}
 	t.ShardIndex = idx
 	m.tanks[idx][t.ID] = t
@@ -64,7 +66,7 @@ func (m *MemoryRepository) GetTank(_ context.Context, id string) (domain.Tank, e
 	}
 	t, ok := m.tanks[idx][id]
 	if !ok {
-		return domain.Tank{}, fmt.Errorf("tank not found")
+		return domain.Tank{}, fmt.Errorf("аквариум не найден")
 	}
 	t.Inhabitants = append([]domain.Inhabitant(nil), m.inhabitants[idx][id]...)
 	t.ShardIndex = idx
@@ -98,7 +100,7 @@ func (m *MemoryRepository) UpdateTank(_ context.Context, t domain.Tank) error {
 	}
 	cur, ok := m.tanks[idx][t.ID]
 	if !ok {
-		return fmt.Errorf("tank not found")
+		return fmt.Errorf("аквариум не найден")
 	}
 	t.CreatedAt = cur.CreatedAt
 	t.OwnerID = cur.OwnerID
@@ -115,7 +117,7 @@ func (m *MemoryRepository) DeleteTank(_ context.Context, id string) error {
 		return err
 	}
 	if _, ok := m.tanks[idx][id]; !ok {
-		return fmt.Errorf("tank not found")
+		return fmt.Errorf("аквариум не найден")
 	}
 	delete(m.tanks[idx], id)
 	delete(m.inhabitants[idx], id)
@@ -131,7 +133,7 @@ func (m *MemoryRepository) AddInhabitant(_ context.Context, in domain.Inhabitant
 		return err
 	}
 	if _, ok := m.tanks[idx][in.TankID]; !ok {
-		return fmt.Errorf("tank not found")
+		return fmt.Errorf("аквариум не найден")
 	}
 	m.inhabitants[idx][in.TankID] = append(m.inhabitants[idx][in.TankID], in)
 	return nil
@@ -145,7 +147,7 @@ func (m *MemoryRepository) ListInhabitants(_ context.Context, tankID string) ([]
 		return nil, err
 	}
 	if _, ok := m.tanks[idx][tankID]; !ok {
-		return nil, fmt.Errorf("tank not found")
+		return nil, fmt.Errorf("аквариум не найден")
 	}
 	return append([]domain.Inhabitant(nil), m.inhabitants[idx][tankID]...), nil
 }
@@ -168,7 +170,7 @@ func (m *MemoryRepository) RemoveInhabitant(_ context.Context, tankID, inhabitan
 		next = append(next, in)
 	}
 	if !found {
-		return fmt.Errorf("inhabitant not found")
+		return fmt.Errorf("обитатель не найден")
 	}
 	m.inhabitants[idx][tankID] = next
 	return nil
@@ -182,7 +184,7 @@ func (m *MemoryRepository) AddParameters(_ context.Context, p domain.WaterParame
 		return err
 	}
 	if _, ok := m.tanks[idx][p.TankID]; !ok {
-		return fmt.Errorf("tank not found")
+		return fmt.Errorf("аквариум не найден")
 	}
 	m.parameters[idx][p.TankID] = append(m.parameters[idx][p.TankID], p)
 	return nil
@@ -196,7 +198,7 @@ func (m *MemoryRepository) ListParameters(_ context.Context, tankID string) ([]d
 		return nil, err
 	}
 	if _, ok := m.tanks[idx][tankID]; !ok {
-		return nil, fmt.Errorf("tank not found")
+		return nil, fmt.Errorf("аквариум не найден")
 	}
 	return append([]domain.WaterParameters(nil), m.parameters[idx][tankID]...), nil
 }

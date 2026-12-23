@@ -5,3 +5,4 @@ coverage.html
 .DS_Store
 vendor/
 .tmp/
+agent-tools/

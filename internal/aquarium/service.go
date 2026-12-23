@@ -52,7 +52,7 @@ func (s *Service) CreateTank(ctx context.Context, t domain.Tank) (domain.Tank, e
 	if s.pub != nil {
 		if err := s.pub.PublishTankCreated(ctx, t); err != nil {
 			// аквариум уже записан в шард; событие можно догнать ретраем
-			return t, fmt.Errorf("publish tank.created: %w", err)
+			return t, fmt.Errorf("не удалось опубликовать событие создания аквариума")
 		}
 	}
 	_ = s.storeCache(ctx, t)
@@ -62,7 +62,7 @@ func (s *Service) CreateTank(ctx context.Context, t domain.Tank) (domain.Tank, e
 
 func (s *Service) GetTank(ctx context.Context, id string) (domain.Tank, error) {
 	if id == "" {
-		return domain.Tank{}, fmt.Errorf("id is required")
+		return domain.Tank{}, fmt.Errorf("укажите идентификатор")
 	}
 	return cache.Aside(ctx, s.cache, cache.TankKey(id), s.ttl, func() (domain.Tank, error) {
 		t, err := s.repo.GetTank(ctx, id)
@@ -76,7 +76,7 @@ func (s *Service) GetTank(ctx context.Context, id string) (domain.Tank, error) {
 
 func (s *Service) ListTanks(ctx context.Context, ownerID string) ([]domain.Tank, error) {
 	if ownerID == "" {
-		return nil, fmt.Errorf("owner_id is required")
+		return nil, fmt.Errorf("укажите владельца")
 	}
 	return cache.Aside(ctx, s.cache, cache.TankListKey(ownerID), s.ttl, func() ([]domain.Tank, error) {
 		tanks, err := s.repo.ListTanks(ctx, ownerID)
@@ -95,7 +95,7 @@ func (s *Service) ListTanks(ctx context.Context, ownerID string) ([]domain.Tank,
 
 func (s *Service) UpdateTank(ctx context.Context, t domain.Tank) (domain.Tank, error) {
 	if t.ID == "" {
-		return domain.Tank{}, fmt.Errorf("id is required")
+		return domain.Tank{}, fmt.Errorf("укажите идентификатор")
 	}
 	cur, err := s.repo.GetTank(ctx, t.ID)
 	if err != nil {
@@ -124,7 +124,7 @@ func (s *Service) UpdateTank(ctx context.Context, t domain.Tank) (domain.Tank, e
 
 func (s *Service) DeleteTank(ctx context.Context, id string) error {
 	if id == "" {
-		return fmt.Errorf("id is required")
+		return fmt.Errorf("укажите идентификатор")
 	}
 	cur, err := s.repo.GetTank(ctx, id)
 	if err != nil {
@@ -160,14 +160,14 @@ func (s *Service) AddInhabitant(ctx context.Context, in domain.Inhabitant) (doma
 
 func (s *Service) ListInhabitants(ctx context.Context, tankID string) ([]domain.Inhabitant, error) {
 	if tankID == "" {
-		return nil, fmt.Errorf("tank_id is required")
+		return nil, fmt.Errorf("укажите идентификатор аквариума")
 	}
 	return s.repo.ListInhabitants(ctx, tankID)
 }
 
 func (s *Service) RemoveInhabitant(ctx context.Context, tankID, inhabitantID string) error {
 	if tankID == "" || inhabitantID == "" {
-		return fmt.Errorf("tank_id and inhabitant id are required")
+		return fmt.Errorf("укажите идентификатор аквариума и обитателя")
 	}
 	if err := s.repo.RemoveInhabitant(ctx, tankID, inhabitantID); err != nil {
 		return err
@@ -201,7 +201,7 @@ func (s *Service) RecordParameters(ctx context.Context, p domain.WaterParameters
 
 func (s *Service) ListParameters(ctx context.Context, tankID string) ([]domain.WaterParameters, error) {
 	if tankID == "" {
-		return nil, fmt.Errorf("tank_id is required")
+		return nil, fmt.Errorf("укажите идентификатор аквариума")
 	}
 	return s.repo.ListParameters(ctx, tankID)
 }

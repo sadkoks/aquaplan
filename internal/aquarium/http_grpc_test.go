@@ -11,6 +11,7 @@ import (
 
 	"github.com/aquariumcare/planner/internal/domain"
 	aquariumv1 "github.com/aquariumcare/planner/internal/pb/aquariumv1"
+	"github.com/aquariumcare/planner/internal/pkg/httpserver"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -92,11 +93,20 @@ func TestHTTPRoutes(t *testing.T) {
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 	require.Equal(t, 404, w.Code)
+	require.Contains(t, w.Body.String(), "аквариум не найден")
 
 	req = httptest.NewRequest(http.MethodPost, "/api/v1/tanks", bytes.NewBufferString(`{`))
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 	require.Equal(t, 400, w.Code)
+	require.Contains(t, w.Body.String(), "некорректный JSON")
+
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/tanks", bytes.NewBufferString(`{"name":"","volume_liters":10,"tank_type":"freshwater"}`))
+	req.Header.Set("Content-Type", "application/json")
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	require.Equal(t, 400, w.Code)
+	require.Contains(t, w.Body.String(), "укажите название")
 }
 
 func TestGRPCServer(t *testing.T) {
@@ -132,9 +142,12 @@ func TestGRPCServer(t *testing.T) {
 
 func TestMapErrCodes(t *testing.T) {
 	require.Equal(t, codes.InvalidArgument, status.Code(mapErr(errStr("name is required"))))
+	require.Equal(t, codes.InvalidArgument, status.Code(mapErr(errStr("укажите название"))))
 	require.Equal(t, codes.AlreadyExists, status.Code(mapErr(errStr("already exists"))))
+	require.Equal(t, codes.AlreadyExists, status.Code(mapErr(errStr("аквариум уже существует"))))
+	require.Equal(t, codes.NotFound, status.Code(mapErr(errStr("аквариум не найден"))))
 	require.Equal(t, codes.Internal, status.Code(mapErr(errStr("boom"))))
-	require.Equal(t, 200, httpserverStatus(nil))
+	require.Equal(t, 200, httpserver.StatusFrom(nil))
 }
 
 type errStr string

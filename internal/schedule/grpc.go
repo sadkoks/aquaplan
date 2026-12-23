@@ -3,12 +3,13 @@ package schedule
 import (
 	"context"
 	"fmt"
-	"strings"
+	"net/http"
 	"time"
 
 	"github.com/aquariumcare/planner/internal/domain"
 	aquariumv1 "github.com/aquariumcare/planner/internal/pb/aquariumv1"
 	schedulev1 "github.com/aquariumcare/planner/internal/pb/schedulev1"
+	"github.com/aquariumcare/planner/internal/pkg/httpserver"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -57,17 +58,16 @@ func toProtoTask(t domain.CareTask) *schedulev1.CareTask {
 }
 
 func mapErr(err error) error {
-	msg := err.Error()
 	code := codes.Internal
-	switch {
-	case strings.Contains(msg, "not found"):
-		code = codes.NotFound
-	case strings.Contains(msg, "already"):
-		code = codes.FailedPrecondition
-	case strings.Contains(msg, "required"), strings.Contains(msg, "invalid"), strings.Contains(msg, "must "):
+	switch httpserver.StatusFrom(err) {
+	case http.StatusBadRequest:
 		code = codes.InvalidArgument
+	case http.StatusNotFound:
+		code = codes.NotFound
+	case http.StatusConflict:
+		code = codes.FailedPrecondition
 	}
-	return status.Error(code, msg)
+	return status.Error(code, err.Error())
 }
 
 type GRPCTankClient struct {
@@ -139,7 +139,7 @@ func (m MemoryTankClient) GetTank(_ context.Context, id string) (domain.Tank, er
 	}
 	t, ok := m.Tanks[id]
 	if !ok {
-		return domain.Tank{}, fmt.Errorf("tank not found")
+		return domain.Tank{}, fmt.Errorf("аквариум не найден")
 	}
 	return t, nil
 }

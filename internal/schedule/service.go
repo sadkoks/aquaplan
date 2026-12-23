@@ -53,7 +53,7 @@ func (s *Service) CreateSchedule(ctx context.Context, in domain.CareSchedule) (d
 	}
 	if s.tanks != nil {
 		if _, err := s.tanks.GetTank(ctx, in.TankID); err != nil {
-			return domain.CareSchedule{}, fmt.Errorf("aquarium gRPC: %w", err)
+			return domain.CareSchedule{}, fmt.Errorf("сервис аквариумов: %w", err)
 		}
 	}
 	in.ShardIndex = s.router.Index(in.TankID)
@@ -70,14 +70,14 @@ func (s *Service) CreateSchedule(ctx context.Context, in domain.CareSchedule) (d
 
 func (s *Service) ListSchedules(ctx context.Context, tankID string) ([]domain.CareSchedule, error) {
 	if tankID == "" {
-		return nil, fmt.Errorf("tank_id is required")
+		return nil, fmt.Errorf("укажите идентификатор аквариума")
 	}
 	return s.repo.ListSchedules(ctx, tankID)
 }
 
 func (s *Service) ListTasks(ctx context.Context, tankID string, statuses []string) ([]domain.CareTask, error) {
 	if tankID == "" {
-		return nil, fmt.Errorf("tank_id is required")
+		return nil, fmt.Errorf("укажите идентификатор аквариума")
 	}
 	return cache.Aside(ctx, s.cache, cache.TaskListKey(tankID, statuses), s.ttl, func() ([]domain.CareTask, error) {
 		list, err := s.repo.ListTasks(ctx, tankID, statuses)
@@ -118,7 +118,7 @@ func (s *Service) History(ctx context.Context, tankID string) ([]domain.CareTask
 
 func (s *Service) CompleteTask(ctx context.Context, tankID, taskID, notes string) (domain.CareTask, error) {
 	if taskID == "" {
-		return domain.CareTask{}, fmt.Errorf("task_id is required")
+		return domain.CareTask{}, fmt.Errorf("укажите идентификатор задачи")
 	}
 	task, err := s.repo.GetTask(ctx, tankID, taskID)
 	if err != nil {
@@ -144,7 +144,7 @@ func (s *Service) CompleteTask(ctx context.Context, tankID, taskID, notes string
 	}
 	if s.pub != nil {
 		if err := s.pub.PublishTaskCompleted(ctx, task); err != nil {
-			return domain.CareTask{}, fmt.Errorf("publish task.completed: %w", err)
+			return domain.CareTask{}, fmt.Errorf("не удалось опубликовать событие выполнения задачи")
 		}
 	}
 	s.invalidateTasks(ctx, task.TankID)

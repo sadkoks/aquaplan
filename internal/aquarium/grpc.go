@@ -2,10 +2,11 @@ package aquarium
 
 import (
 	"context"
-	"strings" 
+	"net/http"
 
 	"github.com/aquariumcare/planner/internal/domain"
 	aquariumv1 "github.com/aquariumcare/planner/internal/pb/aquariumv1"
+	"github.com/aquariumcare/planner/internal/pkg/httpserver"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -75,30 +76,13 @@ func toProto(t domain.Tank) *aquariumv1.Tank {
 
 func mapErr(err error) error {
 	code := codes.Internal
-	switch httpserverStatus(err) {
-	case 400:
+	switch httpserver.StatusFrom(err) {
+	case http.StatusBadRequest:
 		code = codes.InvalidArgument
-	case 404:
+	case http.StatusNotFound:
 		code = codes.NotFound
-	case 409:
+	case http.StatusConflict:
 		code = codes.AlreadyExists
 	}
 	return status.Error(code, err.Error())
-}
-
-func httpserverStatus(err error) int {
-	if err == nil {
-		return 200
-	}
-	msg := err.Error()
-	switch {
-	case strings.Contains(msg, "not found"):
-		return 404
-	case strings.Contains(msg, "already exists"):
-		return 409
-	case strings.Contains(msg, "required"), strings.Contains(msg, "invalid"), strings.Contains(msg, "must "):
-		return 400
-	default:
-		return 500
-	}
 }

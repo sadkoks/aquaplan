@@ -17,6 +17,7 @@ tidy:
 test:
 	go test ./... -count=1
 
+# Покрытие бизнес-логики (без cmd и generated pb). Цель: >= 85%.
 coverage:
 	go test ./internal/domain ./internal/pkg/... ./internal/aquarium ./internal/schedule \
 		-covermode=atomic -coverprofile=coverage.out

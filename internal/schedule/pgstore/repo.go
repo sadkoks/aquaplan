@@ -67,7 +67,7 @@ func (r *Repository) GetSchedule(ctx context.Context, tankID, scheduleID string)
 		FROM care_schedules WHERE tank_id = $1 AND id = $2
 	`, tankID, scheduleID).Scan(&s.ID, &s.TankID, &s.Kind, &s.IntervalHours, &s.NextDueAt, &s.Active, &s.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.CareSchedule{}, fmt.Errorf("schedule not found")
+		return domain.CareSchedule{}, fmt.Errorf("расписание не найдено")
 	}
 	s.ShardIndex = idx
 	return s, err
@@ -86,7 +86,7 @@ func (r *Repository) UpdateSchedule(ctx context.Context, s domain.CareSchedule) 
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("schedule not found")
+		return fmt.Errorf("расписание не найдено")
 	}
 	return nil
 }
@@ -123,7 +123,7 @@ func (r *Repository) GetTask(ctx context.Context, tankID, taskID string) (domain
 			return t, nil
 		}
 	}
-	return domain.CareTask{}, fmt.Errorf("task not found")
+	return domain.CareTask{}, fmt.Errorf("задача не найдена")
 }
 
 func scanTask(ctx context.Context, q sqlutil.Querier, taskID, tankID string) (domain.CareTask, error) {
@@ -141,7 +141,7 @@ func scanTask(ctx context.Context, q sqlutil.Querier, taskID, tankID string) (do
 		`, taskID, tankID).Scan(&t.ID, &t.ScheduleID, &t.TankID, &t.Kind, &t.DueAt, &t.Status, &t.CompletedAt, &t.Notes, &t.CreatedAt)
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.CareTask{}, fmt.Errorf("task not found")
+		return domain.CareTask{}, fmt.Errorf("задача не найдена")
 	}
 	return t, err
 }
@@ -192,7 +192,7 @@ func (r *Repository) UpdateTask(ctx context.Context, t domain.CareTask) error {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("task not found")
+		return fmt.Errorf("задача не найдена")
 	}
 	return nil
 }

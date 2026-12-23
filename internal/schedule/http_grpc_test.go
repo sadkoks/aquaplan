@@ -64,6 +64,18 @@ func TestHTTPScheduleRoutes(t *testing.T) {
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 	require.Equal(t, 400, w.Code)
+	require.Contains(t, w.Body.String(), "некорректный JSON")
+
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/tanks/"+tankID+"/schedules", bytes.NewBufferString(`{"kind":"nope","interval_hours":24}`))
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	require.Equal(t, 400, w.Code)
+	require.Contains(t, w.Body.String(), "недопустимый вид ухода")
+
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/v1/tasks/missing/complete", bytes.NewBufferString(`{"tank_id":"`+tankID+`"}`)))
+	require.Equal(t, 404, w.Code)
+	require.Contains(t, w.Body.String(), "задача не найдена")
 }
 
 func TestGRPCScheduleServer(t *testing.T) {

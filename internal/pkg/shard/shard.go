@@ -8,6 +8,9 @@ import (
 
 const Algorithm = "fnv32a(aquarium_id) % shard_count"
 
+// Router назначает PostgreSQL-шард по aquarium_id.
+// Одинаковая функция используется aquarium-service и schedule-service,
+// чтобы задачи ухода лежали на том же индексе шарда, что и аквариум.
 type Router struct {
 	count int
 }
@@ -37,7 +40,7 @@ func (r *Router) Index(aquariumID string) int {
 
 func (r *Router) ValidateID(aquariumID string) error {
 	if strings.TrimSpace(aquariumID) == "" {
-		return fmt.Errorf("aquarium_id is required for shard routing")
+		return fmt.Errorf("укажите идентификатор аквариума")
 	}
 	return nil
 }

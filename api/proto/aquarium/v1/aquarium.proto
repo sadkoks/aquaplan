@@ -4,6 +4,8 @@ package aquarium.v1;
 
 option go_package = "github.com/aquariumcare/planner/internal/pb/aquariumv1;aquariumv1";
 
+// AquariumService — синхронный контракт между микросервисами.
+// schedule-service вызывает GetTank / ListTanks по gRPC.
 service AquariumService {
   rpc GetTank(GetTankRequest) returns (GetTankResponse);
   rpc ListTanks(ListTanksRequest) returns (ListTanksResponse);

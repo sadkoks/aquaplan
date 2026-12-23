@@ -3,6 +3,7 @@ package httpserver
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 )
@@ -21,7 +22,7 @@ func WriteJSON(w http.ResponseWriter, status int, v any) {
 }
 
 func WriteError(w http.ResponseWriter, status int, err error) {
-	msg := "internal error"
+	msg := "внутренняя ошибка"
 	if err != nil {
 		msg = err.Error()
 	}
@@ -30,12 +31,12 @@ func WriteError(w http.ResponseWriter, status int, err error) {
 
 func DecodeJSON(r *http.Request, dst any) error {
 	if r.Body == nil {
-		return errors.New("empty body")
+		return errors.New("пустое тело запроса")
 	}
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
-		return err
+		return fmt.Errorf("некорректный JSON")
 	}
 	return nil
 }
@@ -54,13 +55,24 @@ func StatusFrom(err error) int {
 	}
 	msg := strings.ToLower(err.Error())
 	switch {
-	case strings.Contains(msg, "not found"):
+	case strings.Contains(msg, "not found"),
+		strings.Contains(msg, "не найден"):
 		return http.StatusNotFound
-	case strings.Contains(msg, "already exists"):
+	case strings.Contains(msg, "already exists"),
+		strings.Contains(msg, "already completed"),
+		strings.Contains(msg, "уже существует"),
+		strings.Contains(msg, "уже выполнен"):
 		return http.StatusConflict
 	case strings.Contains(msg, "required"),
 		strings.Contains(msg, "invalid"),
-		strings.Contains(msg, "must "):
+		strings.Contains(msg, "must "),
+		strings.Contains(msg, "укажите"),
+		strings.Contains(msg, "недопустим"),
+		strings.Contains(msg, "некорректн"),
+		strings.Contains(msg, "должен"),
+		strings.Contains(msg, "должно"),
+		strings.Contains(msg, "должна"),
+		strings.Contains(msg, "пустое"):
 		return http.StatusBadRequest
 	default:
 		return http.StatusInternalServerError
