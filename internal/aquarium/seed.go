@@ -9,8 +9,6 @@ import (
 	"github.com/aquariumcare/planner/internal/pkg/shard"
 )
 
-func Float(v float64) *float64 { return &v }
-
 // SeedDemo создаёт два демо-аквариума на разных шардах.
 func SeedDemo(ctx context.Context, svc *Service, router *shard.Router, now time.Time) ([]domain.Tank, error) {
 	freshID := IDForShard(router, 0, "fresh")
@@ -58,20 +56,6 @@ func SeedDemo(ctx context.Context, svc *Service, router *shard.Router, now time.
 		}
 		created = append(created, out)
 	}
-
-	_, _ = svc.AddInhabitant(ctx, domain.Inhabitant{TankID: freshID, Species: "Paracheirodon innesi (неон)", Count: 12, Notes: "стая"})
-	_, _ = svc.AddInhabitant(ctx, domain.Inhabitant{TankID: freshID, Species: "Corydoras paleatus", Count: 6, Notes: "грунт"})
-	_, _ = svc.AddInhabitant(ctx, domain.Inhabitant{TankID: marineID, Species: "Amphiprion ocellaris", Count: 2, Notes: "пара клоунов"})
-	_, _ = svc.AddInhabitant(ctx, domain.Inhabitant{TankID: marineID, Species: "Lysmata amboinensis", Count: 1, Notes: "креветка-чистильщик"})
-
-	_, _ = svc.RecordParameters(ctx, domain.WaterParameters{
-		TankID: freshID, MeasuredAt: now.Add(-24 * time.Hour),
-		PH: Float(6.8), TemperatureC: Float(25.5), Ammonia: Float(0), Nitrite: Float(0), Nitrate: Float(15), KH: Float(4), GH: Float(8),
-	})
-	_, _ = svc.RecordParameters(ctx, domain.WaterParameters{
-		TankID: marineID, MeasuredAt: now.Add(-12 * time.Hour),
-		PH: Float(8.2), TemperatureC: Float(26), Ammonia: Float(0), Nitrite: Float(0), Nitrate: Float(5), KH: Float(8), GH: Float(10),
-	})
 	return created, nil
 }
 

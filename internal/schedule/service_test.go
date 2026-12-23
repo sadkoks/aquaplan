@@ -57,11 +57,11 @@ func TestHandleTankCreatedDefaults(t *testing.T) {
 	require.NoError(t, svc.HandleTankCreated(context.Background(), tankID))
 	list, err := svc.ListSchedules(context.Background(), tankID)
 	require.NoError(t, err)
-	require.Len(t, list, 4)
+	require.Len(t, list, 2)
 	require.NoError(t, svc.HandleTankCreated(context.Background(), tankID))
 	list, err = svc.ListSchedules(context.Background(), tankID)
 	require.NoError(t, err)
-	require.Len(t, list, 4)
+	require.Len(t, list, 2)
 	require.Error(t, svc.HandleTankCreated(context.Background(), ""))
 }
 
@@ -70,7 +70,7 @@ func TestCompleteAndHistoryAndReminders(t *testing.T) {
 	ctx := context.Background()
 	now := time.Date(2026, 3, 1, 8, 0, 0, 0, time.UTC)
 	s, err := svc.CreateSchedule(ctx, domain.CareSchedule{
-		TankID: tankID, Kind: domain.KindTests, IntervalHours: 1, NextDueAt: now.Add(-time.Hour),
+		TankID: tankID, Kind: domain.KindWaterChange, IntervalHours: 1, NextDueAt: now.Add(-time.Hour),
 	})
 	require.NoError(t, err)
 	_ = s
@@ -84,14 +84,10 @@ func TestCompleteAndHistoryAndReminders(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, allDue)
 
-	notified, err := svc.ScanDue(ctx)
-	require.NoError(t, err)
-	require.Len(t, notified, 1)
-	require.Equal(t, events.TypeTaskDue, pub.Snapshot()[0].Type)
-
 	done, err := svc.CompleteTask(ctx, tankID, tasks[0].ID, "сделано")
 	require.NoError(t, err)
 	require.Equal(t, domain.TaskCompleted, done.Status)
+	require.Equal(t, events.TypeTaskCompleted, pub.Snapshot()[0].Type)
 	hist, err := svc.History(ctx, tankID)
 	require.NoError(t, err)
 	require.Len(t, hist, 1)
@@ -112,7 +108,7 @@ func TestCompleteAndHistoryAndReminders(t *testing.T) {
 	_ = repo
 }
 
-func TestScanDuePublishError(t *testing.T) {
+func TestCompletePublishError(t *testing.T) {
 	r := shard.MustRouter(2)
 	repo := NewMemoryRepository(r)
 	pub := &kafkax.MemoryPublisher{Err: errors.New("down")}
@@ -121,7 +117,7 @@ func TestScanDuePublishError(t *testing.T) {
 	require.NoError(t, repo.CreateTask(context.Background(), domain.CareTask{
 		ID: "1", TankID: "t", ScheduleID: "s", Kind: domain.KindFeeding, DueAt: now.Add(-time.Minute), Status: domain.TaskPending, CreatedAt: now,
 	}))
-	_, err := svc.ScanDue(context.Background())
+	_, err := svc.CompleteTask(context.Background(), "t", "1", "")
 	require.Error(t, err)
 }
 
@@ -131,10 +127,9 @@ func TestParseStatusesAndPublisher(t *testing.T) {
 	pub := &kafkax.MemoryPublisher{}
 	p := KafkaTaskPublisher{Pub: pub}
 	now := time.Now()
-	task := domain.CareTask{ID: "1", TankID: "t", ScheduleID: "s", Kind: domain.KindFilter, DueAt: now, CompletedAt: &now, ShardIndex: 1}
-	require.NoError(t, p.PublishTaskDue(context.Background(), task))
+	task := domain.CareTask{ID: "1", TankID: "t", ScheduleID: "s", Kind: domain.KindWaterChange, DueAt: now, CompletedAt: &now, ShardIndex: 1}
 	require.NoError(t, p.PublishTaskCompleted(context.Background(), task))
-	require.Len(t, pub.Snapshot(), 2)
+	require.Len(t, pub.Snapshot(), 1)
 }
 
 func TestMemRepoLookups(t *testing.T) {
@@ -142,7 +137,7 @@ func TestMemRepoLookups(t *testing.T) {
 	repo := NewMemoryRepository(r)
 	ctx := context.Background()
 	id := "zzzzzz-0000-4000-8000-000000000000"
-	require.NoError(t, repo.CreateSchedule(ctx, domain.CareSchedule{ID: "s1", TankID: id, Kind: domain.KindFilter, IntervalHours: 10, NextDueAt: time.Now(), Active: true}))
+	require.NoError(t, repo.CreateSchedule(ctx, domain.CareSchedule{ID: "s1", TankID: id, Kind: domain.KindWaterChange, IntervalHours: 10, NextDueAt: time.Now(), Active: true}))
 	s, err := repo.GetSchedule(ctx, id, "s1")
 	require.NoError(t, err)
 	s.IntervalHours = 20
@@ -150,7 +145,7 @@ func TestMemRepoLookups(t *testing.T) {
 	_, err = repo.GetSchedule(ctx, id, "missing")
 	require.Error(t, err)
 	require.Error(t, repo.UpdateSchedule(ctx, domain.CareSchedule{ID: "x", TankID: id}))
-	ok, err := repo.HasScheduleKind(ctx, id, domain.KindFilter)
+	ok, err := repo.HasScheduleKind(ctx, id, domain.KindWaterChange)
 	require.NoError(t, err)
 	require.True(t, ok)
 	ok, err = repo.HasScheduleKind(ctx, id, domain.KindFeeding)
@@ -184,8 +179,6 @@ func TestHandleEnvelope(t *testing.T) {
 	env, err := events.NewEnvelope("1", events.TypeTankCreated, tankID, time.Now(), events.TankCreatedPayload{TankID: tankID})
 	require.NoError(t, err)
 	require.NoError(t, h(context.Background(), env))
-	due, _ := events.NewEnvelope("2", events.TypeTaskDue, tankID, time.Now(), events.TaskDuePayload{})
-	require.NoError(t, h(context.Background(), due))
 	done, _ := events.NewEnvelope("3", events.TypeTaskCompleted, tankID, time.Now(), events.TaskCompletedPayload{})
 	require.NoError(t, h(context.Background(), done))
 	unk, _ := events.NewEnvelope("4", events.TypeTankCreated, tankID, time.Now(), events.TankCreatedPayload{})
@@ -225,15 +218,9 @@ func TestTaskListCacheAsideAndKafkaInvalidate(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 1, counted.lists)
 
-	due, _ := events.NewEnvelope("e", events.TypeTaskDue, tankID, now, events.TaskDuePayload{})
-	require.NoError(t, HandleEnvelope(svc, nil)(ctx, due))
-	_, err = svc.ListTasks(ctx, tankID, nil)
-	require.NoError(t, err)
-	require.Equal(t, 2, counted.lists, "Kafka task.due must invalidate task list")
-
 	done, _ := events.NewEnvelope("e2", events.TypeTaskCompleted, tankID, now, events.TaskCompletedPayload{})
 	require.NoError(t, HandleEnvelope(svc, nil)(ctx, done))
 	_, err = svc.ListTasks(ctx, tankID, nil)
 	require.NoError(t, err)
-	require.Equal(t, 3, counted.lists)
+	require.Equal(t, 2, counted.lists, "Kafka task.completed must invalidate task list")
 }

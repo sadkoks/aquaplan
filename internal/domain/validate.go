@@ -22,32 +22,6 @@ func ValidateTank(t Tank) error {
 	return nil
 }
 
-func ValidateInhabitant(in Inhabitant) error {
-	if strings.TrimSpace(in.TankID) == "" {
-		return fmt.Errorf("укажите идентификатор аквариума")
-	}
-	if strings.TrimSpace(in.Species) == "" {
-		return fmt.Errorf("укажите вид обитателя")
-	}
-	if in.Count <= 0 {
-		return fmt.Errorf("количество должно быть больше 0")
-	}
-	return nil
-}
-
-func ValidateParameters(p WaterParameters) error {
-	if strings.TrimSpace(p.TankID) == "" {
-		return fmt.Errorf("укажите идентификатор аквариума")
-	}
-	if p.MeasuredAt.IsZero() {
-		return fmt.Errorf("укажите дату замера")
-	}
-	if p.PH != nil && (*p.PH < 0 || *p.PH > 14) {
-		return fmt.Errorf("недопустимое значение pH")
-	}
-	return nil
-}
-
 func ValidateSchedule(s CareSchedule) error {
 	if strings.TrimSpace(s.TankID) == "" {
 		return fmt.Errorf("укажите идентификатор аквариума")
@@ -81,8 +55,6 @@ func DefaultSchedules(tankID string, now time.Time) []CareSchedule {
 	}{
 		{KindFeeding, 24},
 		{KindWaterChange, 24 * 7},
-		{KindTests, 24 * 7},
-		{KindFilter, 24 * 30},
 	}
 	out := make([]CareSchedule, 0, len(templates))
 	for _, t := range templates {

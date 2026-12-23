@@ -8,11 +8,9 @@ import (
 
 const (
 	TypeTankCreated   = "tank.created"
-	TypeTaskDue       = "task.due"
 	TypeTaskCompleted = "task.completed"
 
 	TopicTankCreated   = "aquarium.tank.created"
-	TopicTaskDue       = "aquarium.task.due"
 	TopicTaskCompleted = "aquarium.task.completed"
 )
 
@@ -20,8 +18,6 @@ func TopicFor(eventType string) (string, error) {
 	switch eventType {
 	case TypeTankCreated:
 		return TopicTankCreated, nil
-	case TypeTaskDue:
-		return TopicTaskDue, nil
 	case TypeTaskCompleted:
 		return TopicTaskCompleted, nil
 	default:
@@ -90,14 +86,6 @@ type TankCreatedPayload struct {
 	VolumeLiters float64 `json:"volume_liters"`
 	TankType     string  `json:"tank_type"`
 	ShardIndex   int     `json:"shard_index"`
-}
-
-type TaskDuePayload struct {
-	TaskID     string `json:"task_id"`
-	ScheduleID string `json:"schedule_id"`
-	Kind       string `json:"kind"`
-	DueAt      string `json:"due_at"`
-	ShardIndex int    `json:"shard_index"`
 }
 
 type TaskCompletedPayload struct {

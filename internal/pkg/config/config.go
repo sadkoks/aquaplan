@@ -20,7 +20,6 @@ type Config struct {
 	KafkaBrokers   []string
 	AquariumGRPC   string
 	SeedOnStart    bool
-	ScanInterval   time.Duration
 	CacheTTL       time.Duration
 }
 
@@ -47,7 +46,6 @@ func FromEnv(serviceName string) Config {
 		KafkaBrokers:  envList("KAFKA_BROKERS", []string{"localhost:9092"}),
 		AquariumGRPC:  env("AQUARIUM_GRPC_ADDR", "localhost:9090"),
 		SeedOnStart:   envBool("SEED_ON_START", true),
-		ScanInterval:  time.Duration(envInt("SCAN_INTERVAL_SECONDS", 30)) * time.Second,
 		CacheTTL:      time.Duration(envInt("CACHE_TTL_SECONDS", 60)) * time.Second,
 	}
 }

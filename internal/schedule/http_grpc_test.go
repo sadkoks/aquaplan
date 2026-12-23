@@ -46,10 +46,6 @@ func TestHTTPScheduleRoutes(t *testing.T) {
 	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1/reminders?tank_id="+tankID, nil))
 	require.Equal(t, 200, w.Code)
 
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/v1/scanner/run", nil))
-	require.Equal(t, 200, w.Code)
-
 	complete := `{"tank_id":"` + tankID + `","notes":"ok"}`
 	req = httptest.NewRequest(http.MethodPost, "/api/v1/tasks/"+tasks[0].ID+"/complete", bytes.NewBufferString(complete))
 	w = httptest.NewRecorder()
@@ -117,12 +113,10 @@ func (f fakeAqua) GetShard(context.Context, *aquariumv1.GetShardRequest, ...grpc
 func TestGRPCTankClient(t *testing.T) {
 	c := NewGRPCTankClientFrom(fakeAqua{tank: &aquariumv1.Tank{
 		Id: "t", OwnerId: "o", Name: "n", VolumeLiters: 10, TankType: "freshwater", ShardIndex: 1,
-		Inhabitants: []*aquariumv1.Inhabitant{{Id: "i", Species: "s", Count: 2, Notes: "n"}},
 	}})
 	tank, err := c.GetTank(context.Background(), "t")
 	require.NoError(t, err)
 	require.Equal(t, "t", tank.ID)
-	require.Len(t, tank.Inhabitants, 1)
 	list, err := c.ListTanks(context.Background(), "o")
 	require.NoError(t, err)
 	require.Empty(t, list)

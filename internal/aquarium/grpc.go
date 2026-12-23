@@ -54,15 +54,6 @@ func (s *GRPCServer) GetShard(ctx context.Context, req *aquariumv1.GetShardReque
 }
 
 func toProto(t domain.Tank) *aquariumv1.Tank {
-	ins := make([]*aquariumv1.Inhabitant, 0, len(t.Inhabitants))
-	for _, in := range t.Inhabitants {
-		ins = append(ins, &aquariumv1.Inhabitant{
-			Id:      in.ID,
-			Species: in.Species,
-			Count:   int32(in.Count),
-			Notes:   in.Notes,
-		})
-	}
 	return &aquariumv1.Tank{
 		Id:           t.ID,
 		OwnerId:      t.OwnerID,
@@ -70,7 +61,6 @@ func toProto(t domain.Tank) *aquariumv1.Tank {
 		VolumeLiters: t.VolumeLiters,
 		TankType:     t.TankType,
 		ShardIndex:   int32(t.ShardIndex),
-		Inhabitants:  ins,
 	}
 }
 

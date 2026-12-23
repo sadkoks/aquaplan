@@ -16,7 +16,7 @@ func TestFromEnvDefaults(t *testing.T) {
 	require.Len(t, cfg.PostgresDSNs, 2)
 	require.Equal(t, ":8080", cfg.HTTPAddr)
 	require.True(t, cfg.SeedOnStart)
-	require.Equal(t, 30*time.Second, cfg.ScanInterval)
+	require.Equal(t, 60*time.Second, cfg.CacheTTL)
 }
 
 func TestFromEnvOverrides(t *testing.T) {
@@ -27,14 +27,12 @@ func TestFromEnvOverrides(t *testing.T) {
 	t.Setenv("REDIS_ADDR", "r:1")
 	t.Setenv("KAFKA_BROKERS", "k:9092,k2:9092")
 	t.Setenv("SEED_ON_START", "false")
-	t.Setenv("SCAN_INTERVAL_SECONDS", "5")
 	t.Setenv("CACHE_TTL_SECONDS", "10")
 	t.Setenv("AQUARIUM_GRPC_ADDR", "aqua:9090")
 	cfg := FromEnv("s")
 	require.Equal(t, []string{"postgres://a", "postgres://b"}, cfg.PostgresDSNs)
 	require.Equal(t, ":1", cfg.HTTPAddr)
 	require.False(t, cfg.SeedOnStart)
-	require.Equal(t, 5*time.Second, cfg.ScanInterval)
 	require.Equal(t, 10*time.Second, cfg.CacheTTL)
 	require.Equal(t, "aqua:9090", cfg.AquariumGRPC)
 	require.Equal(t, []string{"k:9092", "k2:9092"}, cfg.KafkaBrokers)

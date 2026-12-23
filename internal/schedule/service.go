@@ -96,9 +96,9 @@ func (s *Service) Reminders(ctx context.Context, tankID string) ([]domain.CareTa
 	var tasks []domain.CareTask
 	var err error
 	if tankID == "" {
-		tasks, err = s.repo.ListDueAcrossShards(ctx, now, []string{domain.TaskPending, domain.TaskDueNotified})
+		tasks, err = s.repo.ListDueAcrossShards(ctx, now, []string{domain.TaskPending})
 	} else {
-		tasks, err = s.repo.ListTasks(ctx, tankID, []string{domain.TaskPending, domain.TaskDueNotified})
+		tasks, err = s.repo.ListTasks(ctx, tankID, []string{domain.TaskPending})
 	}
 	if err != nil {
 		return nil, err
@@ -176,29 +176,6 @@ func (s *Service) HandleTankCreated(ctx context.Context, tankID string) error {
 	return nil
 }
 
-func (s *Service) ScanDue(ctx context.Context) ([]domain.CareTask, error) {
-	now := s.clock.Now()
-	due, err := s.repo.ListDueAcrossShards(ctx, now, []string{domain.TaskPending})
-	if err != nil {
-		return nil, err
-	}
-	var notified []domain.CareTask
-	for _, t := range due {
-		t.Status = domain.TaskDueNotified
-		if err := s.repo.UpdateTask(ctx, t); err != nil {
-			return notified, err
-		}
-		if s.pub != nil {
-			if err := s.pub.PublishTaskDue(ctx, t); err != nil {
-				return notified, err
-			}
-		}
-		s.invalidateTasks(ctx, t.TankID)
-		notified = append(notified, t)
-	}
-	return notified, nil
-}
-
 func (s *Service) invalidateTasks(ctx context.Context, tankID string) {
 	if tankID == "" {
 		return
@@ -234,16 +211,6 @@ type KafkaTaskPublisher struct {
 	}
 	IDs func() string
 	Now func() time.Time
-}
-
-func (p KafkaTaskPublisher) PublishTaskDue(ctx context.Context, t domain.CareTask) error {
-	return p.publish(ctx, events.TypeTaskDue, t, events.TaskDuePayload{
-		TaskID:     t.ID,
-		ScheduleID: t.ScheduleID,
-		Kind:       t.Kind,
-		DueAt:      t.DueAt.UTC().Format(time.RFC3339),
-		ShardIndex: t.ShardIndex,
-	})
 }
 
 func (p KafkaTaskPublisher) PublishTaskCompleted(ctx context.Context, t domain.CareTask) error {

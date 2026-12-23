@@ -109,7 +109,6 @@ func main() {
 	handler := schedule.HandleEnvelope(svc, log)
 	consumers := []*kafkax.Consumer{
 		kafkax.NewConsumer(cfg.KafkaBrokers, "schedule-service", events.TopicTankCreated, handler, log),
-		kafkax.NewConsumer(cfg.KafkaBrokers, "schedule-service-due", events.TopicTaskDue, handler, log),
 		kafkax.NewConsumer(cfg.KafkaBrokers, "schedule-service-done", events.TopicTaskCompleted, handler, log),
 	}
 	for _, c := range consumers {
@@ -123,21 +122,6 @@ func main() {
 	defer func() {
 		for _, c := range consumers {
 			_ = c.Close()
-		}
-	}()
-
-	go func() {
-		t := time.NewTicker(cfg.ScanInterval)
-		defer t.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-t.C:
-				if _, err := svc.ScanDue(ctx); err != nil {
-					log.Error("scan due", "error", err)
-				}
-			}
 		}
 	}()
 

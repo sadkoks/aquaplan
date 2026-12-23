@@ -25,11 +25,6 @@ func (h *HTTP) Routes() chi.Router {
 	r.Put("/api/v1/tanks/{id}", h.updateTank)
 	r.Delete("/api/v1/tanks/{id}", h.deleteTank)
 	r.Get("/api/v1/tanks/{id}/shard", h.getShard)
-	r.Get("/api/v1/tanks/{id}/inhabitants", h.listInhabitants)
-	r.Post("/api/v1/tanks/{id}/inhabitants", h.addInhabitant)
-	r.Delete("/api/v1/tanks/{id}/inhabitants/{iid}", h.removeInhabitant)
-	r.Get("/api/v1/tanks/{id}/parameters", h.listParameters)
-	r.Post("/api/v1/tanks/{id}/parameters", h.recordParameters)
 	return r
 }
 
@@ -107,68 +102,6 @@ func (h *HTTP) getShard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpserver.WriteJSON(w, http.StatusOK, info)
-}
-
-func (h *HTTP) addInhabitant(w http.ResponseWriter, r *http.Request) {
-	var req domain.Inhabitant
-	if err := httpserver.DecodeJSON(r, &req); err != nil {
-		httpserver.WriteError(w, http.StatusBadRequest, err)
-		return
-	}
-	req.TankID = chi.URLParam(r, "id")
-	in, err := h.svc.AddInhabitant(r.Context(), req)
-	if err != nil {
-		httpserver.WriteError(w, httpserver.StatusFrom(err), err)
-		return
-	}
-	httpserver.WriteJSON(w, http.StatusCreated, in)
-}
-
-func (h *HTTP) listInhabitants(w http.ResponseWriter, r *http.Request) {
-	list, err := h.svc.ListInhabitants(r.Context(), chi.URLParam(r, "id"))
-	if err != nil {
-		httpserver.WriteError(w, httpserver.StatusFrom(err), err)
-		return
-	}
-	if list == nil {
-		list = []domain.Inhabitant{}
-	}
-	httpserver.WriteJSON(w, http.StatusOK, list)
-}
-
-func (h *HTTP) removeInhabitant(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.RemoveInhabitant(r.Context(), chi.URLParam(r, "id"), chi.URLParam(r, "iid")); err != nil {
-		httpserver.WriteError(w, httpserver.StatusFrom(err), err)
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
-}
-
-func (h *HTTP) recordParameters(w http.ResponseWriter, r *http.Request) {
-	var req domain.WaterParameters
-	if err := httpserver.DecodeJSON(r, &req); err != nil {
-		httpserver.WriteError(w, http.StatusBadRequest, err)
-		return
-	}
-	req.TankID = chi.URLParam(r, "id")
-	p, err := h.svc.RecordParameters(r.Context(), req)
-	if err != nil {
-		httpserver.WriteError(w, httpserver.StatusFrom(err), err)
-		return
-	}
-	httpserver.WriteJSON(w, http.StatusCreated, p)
-}
-
-func (h *HTTP) listParameters(w http.ResponseWriter, r *http.Request) {
-	list, err := h.svc.ListParameters(r.Context(), chi.URLParam(r, "id"))
-	if err != nil {
-		httpserver.WriteError(w, httpserver.StatusFrom(err), err)
-		return
-	}
-	if list == nil {
-		list = []domain.WaterParameters{}
-	}
-	httpserver.WriteJSON(w, http.StatusOK, list)
 }
 
 func firstNonEmpty(values ...string) string {

@@ -72,30 +72,6 @@ func TestCreateTankValidationAndPublishError(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestInhabitantsAndParameters(t *testing.T) {
-	svc, _, _, _ := setupSvc(t)
-	ctx := context.Background()
-	tank, err := svc.CreateTank(ctx, domain.Tank{OwnerID: "demo", Name: "Nano", VolumeLiters: 30, TankType: domain.TankFreshwater})
-	require.NoError(t, err)
-
-	in, err := svc.AddInhabitant(ctx, domain.Inhabitant{TankID: tank.ID, Species: "Неон", Count: 8})
-	require.NoError(t, err)
-	list, err := svc.ListInhabitants(ctx, tank.ID)
-	require.NoError(t, err)
-	require.Len(t, list, 1)
-	require.NoError(t, svc.RemoveInhabitant(ctx, tank.ID, in.ID))
-	list, err = svc.ListInhabitants(ctx, tank.ID)
-	require.NoError(t, err)
-	require.Len(t, list, 0)
-
-	p, err := svc.RecordParameters(ctx, domain.WaterParameters{TankID: tank.ID, PH: Float(7.2)})
-	require.NoError(t, err)
-	require.NotEmpty(t, p.ID)
-	ps, err := svc.ListParameters(ctx, tank.ID)
-	require.NoError(t, err)
-	require.Len(t, ps, 1)
-}
-
 func TestServiceRequiredIDs(t *testing.T) {
 	svc, _, _, _ := setupSvc(t)
 	ctx := context.Background()
@@ -106,15 +82,6 @@ func TestServiceRequiredIDs(t *testing.T) {
 	_, err = svc.UpdateTank(ctx, domain.Tank{})
 	require.Error(t, err)
 	require.Error(t, svc.DeleteTank(ctx, ""))
-	_, err = svc.AddInhabitant(ctx, domain.Inhabitant{Species: "x", Count: 1})
-	require.Error(t, err)
-	_, err = svc.ListInhabitants(ctx, "")
-	require.Error(t, err)
-	require.Error(t, svc.RemoveInhabitant(ctx, "", ""))
-	_, err = svc.RecordParameters(ctx, domain.WaterParameters{})
-	require.Error(t, err)
-	_, err = svc.ListParameters(ctx, "")
-	require.Error(t, err)
 	_, err = svc.ShardOf("")
 	require.Error(t, err)
 }
@@ -154,8 +121,6 @@ func TestMemRepoDuplicateAndNotFound(t *testing.T) {
 	require.Error(t, repo.CreateTank(ctx, t0))
 	_, err := repo.GetTank(ctx, "bbbbbbb0-0000-4000-8000-000000000001")
 	require.Error(t, err)
-	require.Error(t, repo.AddInhabitant(ctx, domain.Inhabitant{TankID: "nope"}))
-	require.Error(t, repo.RemoveInhabitant(ctx, id, "nope"))
 	list, err := repo.ListTanks(ctx, "other")
 	require.NoError(t, err)
 	require.Len(t, list, 0)

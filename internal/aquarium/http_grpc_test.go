@@ -50,39 +50,10 @@ func TestHTTPRoutes(t *testing.T) {
 	h.ServeHTTP(w, req)
 	require.Equal(t, 200, w.Code)
 
-	inBody := `{"species":"Guppy","count":5}`
-	req = httptest.NewRequest(http.MethodPost, "/api/v1/tanks/"+tank.ID+"/inhabitants", bytes.NewBufferString(inBody))
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, req)
-	require.Equal(t, 201, w.Code)
-	var in domain.Inhabitant
-	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &in))
-
-	req = httptest.NewRequest(http.MethodGet, "/api/v1/tanks/"+tank.ID+"/inhabitants", nil)
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, req)
-	require.Equal(t, 200, w.Code)
-
-	pBody := `{"ph":7.1,"temperature_c":25}`
-	req = httptest.NewRequest(http.MethodPost, "/api/v1/tanks/"+tank.ID+"/parameters", bytes.NewBufferString(pBody))
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, req)
-	require.Equal(t, 201, w.Code)
-
-	req = httptest.NewRequest(http.MethodGet, "/api/v1/tanks/"+tank.ID+"/parameters", nil)
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, req)
-	require.Equal(t, 200, w.Code)
-
 	req = httptest.NewRequest(http.MethodPut, "/api/v1/tanks/"+tank.ID, bytes.NewBufferString(`{"name":"Nano+","volume_liters":45,"tank_type":"freshwater"}`))
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 	require.Equal(t, 200, w.Code)
-
-	req = httptest.NewRequest(http.MethodDelete, "/api/v1/tanks/"+tank.ID+"/inhabitants/"+in.ID, nil)
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, req)
-	require.Equal(t, 204, w.Code)
 
 	req = httptest.NewRequest(http.MethodDelete, "/api/v1/tanks/"+tank.ID, nil)
 	w = httptest.NewRecorder()

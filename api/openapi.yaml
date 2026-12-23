@@ -7,13 +7,14 @@ info:
     Шардирование PostgreSQL: `shard_index = fnv32a(aquarium_id) % 2`.
   version: 1.0.0
 servers:
+  - url: http://localhost:8082
+    description: nginx gateway
   - url: http://localhost:8080
-    description: gateway / aquarium-service
+    description: aquarium-service напрямую
   - url: http://localhost:8081
     description: schedule-service напрямую
 tags:
   - name: tanks
-  - name: parameters
   - name: schedules
   - name: tasks
 paths:
@@ -87,58 +88,6 @@ paths:
       responses:
         "200":
           description: shard assignment
-  /api/v1/tanks/{id}/inhabitants:
-    get:
-      tags: [tanks]
-      summary: Обитатели
-      parameters:
-        - $ref: "#/components/parameters/TankID"
-      responses:
-        "200": { description: ok }
-    post:
-      tags: [tanks]
-      summary: Добавить обитателя
-      parameters:
-        - $ref: "#/components/parameters/TankID"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Inhabitant"
-      responses:
-        "201": { description: created }
-  /api/v1/tanks/{id}/inhabitants/{iid}:
-    delete:
-      tags: [tanks]
-      summary: Удалить обитателя
-      parameters:
-        - $ref: "#/components/parameters/TankID"
-        - in: path
-          name: iid
-          required: true
-          schema: { type: string }
-      responses:
-        "204": { description: deleted }
-  /api/v1/tanks/{id}/parameters:
-    get:
-      tags: [parameters]
-      summary: История параметров воды
-      parameters:
-        - $ref: "#/components/parameters/TankID"
-      responses:
-        "200": { description: ok }
-    post:
-      tags: [parameters]
-      summary: Записать замер
-      parameters:
-        - $ref: "#/components/parameters/TankID"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/WaterParameters"
-      responses:
-        "201": { description: created }
   /api/v1/tanks/{id}/schedules:
     get:
       tags: [schedules]
@@ -207,12 +156,6 @@ paths:
                 notes: { type: string }
       responses:
         "200": { description: ok }
-  /api/v1/scanner/run:
-    post:
-      tags: [tasks]
-      summary: Сканировать due-задачи и опубликовать Kafka task.due
-      responses:
-        "200": { description: ok }
 components:
   parameters:
     TankID:
@@ -229,24 +172,8 @@ components:
         volume_liters: { type: number }
         tank_type: { type: string, enum: [freshwater, marine, brackish] }
         owner_id: { type: string }
-    Inhabitant:
-      type: object
-      properties:
-        species: { type: string }
-        count: { type: integer }
-        notes: { type: string }
-    WaterParameters:
-      type: object
-      properties:
-        ph: { type: number }
-        temperature_c: { type: number }
-        ammonia: { type: number }
-        nitrite: { type: number }
-        nitrate: { type: number }
-        kh: { type: number }
-        gh: { type: number }
     ScheduleCreate:
       type: object
       properties:
-        kind: { type: string, enum: [water_change, feeding, filter, tests] }
+        kind: { type: string, enum: [water_change, feeding] }
         interval_hours: { type: integer }

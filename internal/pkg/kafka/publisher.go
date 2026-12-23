@@ -28,7 +28,6 @@ type KafkaPublisher struct {
 func NewPublisher(brokers []string) *KafkaPublisher {
 	topics := []string{
 		events.TopicTankCreated,
-		events.TopicTaskDue,
 		events.TopicTaskCompleted,
 	}
 	writers := make(map[string]Writer, len(topics))

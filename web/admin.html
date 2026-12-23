@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AquaPlan — админка</title>
   <style>
-    :root { --bg:#06141d; --card:#0d2430; --accent:#3ecfc1; --text:#e8f4f2; --muted:#8fb3ae; --warn:#f0c36d; }
+    :root { --bg:#06141d; --card:#0d2430; --accent:#3ecfc1; --text:#e8f4f2; --muted:#8fb3ae; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background: radial-gradient(1200px 600px at 10% -10%, #123447, var(--bg)); color: var(--text); }
     header { padding: 24px 32px; display:flex; justify-content:space-between; align-items:center; }
@@ -14,9 +14,9 @@
     main { padding: 0 32px 48px; display:grid; gap:20px; }
     .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
     .card { background: var(--card); border:1px solid #1e4a58; border-radius:16px; padding:16px 18px; }
-    button, select { background:#124453; color:var(--text); border:1px solid #2a6a78; border-radius:8px; padding:8px 12px; cursor:pointer; }
+    button { background:#124453; color:var(--text); border:1px solid #2a6a78; border-radius:8px; padding:8px 12px; cursor:pointer; }
     button:hover { background:#176071; }
-    pre, .log { background:#041016; padding:12px; border-radius:10px; overflow:auto; max-height:280px; font-size:12px; }
+    pre { background:#041016; padding:12px; border-radius:10px; overflow:auto; max-height:280px; font-size:12px; }
     .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#134c4a; color:var(--accent); font-size:12px; margin-left:8px; }
     .muted { color: var(--muted); }
     ul { padding-left: 18px; }
@@ -37,8 +37,7 @@
   <main>
     <div class="card">
       <button onclick="reload()">Обновить демо-данные</button>
-      <button onclick="scan()">Сканировать due-задачи (Kafka task.due)</button>
-      <span class="muted"> Шард = fnv32a(aquarium_id) % 2</span>
+      <span class="muted"> Шард = fnv32a(aquarium_id) % 2 · Kafka: tank.created и task.completed</span>
     </div>
     <div class="grid">
       <section class="card">
@@ -56,7 +55,6 @@
     </section>
   </main>
   <script>
-    const AQUA = "";
     const logEl = document.getElementById("log");
     function log(x) { logEl.textContent = JSON.stringify(x, null, 2) + "\n" + logEl.textContent; }
     async function api(path, opts) {
@@ -71,21 +69,17 @@
       await api("/api/v1/tasks/" + id + "/complete", { method: "POST", body: JSON.stringify({ tank_id: tankId, notes: "из админки" }) });
       await reload();
     }
-    async function scan() { await api("/api/v1/scanner/run", { method: "POST" }); await reload(); }
     async function reload() {
       const tanks = await api("/api/v1/tanks");
       const reminders = await api("/api/v1/reminders");
       let html = "";
       for (const t of tanks) {
         const shard = await api("/api/v1/tanks/" + t.id + "/shard");
-        const params = await api("/api/v1/tanks/" + t.id + "/parameters");
         const schedules = await api("/api/v1/tanks/" + t.id + "/schedules");
         const tasks = await api("/api/v1/tanks/" + t.id + "/tasks");
         const hist = await api("/api/v1/tanks/" + t.id + "/history");
         html += `<article><h3>${t.name} <span class="pill">shard-${shard.shard_index}</span></h3>
           <div class="muted">${t.tank_type} · ${t.volume_liters} л · ${t.id}</div>
-          <p>Обитатели: ${(t.inhabitants||[]).map(i => i.species + " ×" + i.count).join(", ") || "—"}</p>
-          <p>Последний замер: ${params[0] ? ("pH " + params[0].ph + ", t " + params[0].temperature_c + "°C") : "нет"}</p>
           <p>Планы: ${schedules.map(s => s.kind).join(", ") || "пока нет (ждём Kafka tank.created)"}</p>
           <ul>${tasks.filter(x => x.status !== "completed").map(task =>
             `<li>${task.kind} · ${task.status} · due ${task.due_at}

@@ -77,7 +77,7 @@ services:
     entrypoint: ["/bin/bash", "-c"]
     command: |
       set -e
-      for t in aquarium.tank.created aquarium.task.due aquarium.task.completed; do
+      for t in aquarium.tank.created aquarium.task.completed; do
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$$t" --partitions 1 --replication-factor 1
       done
       /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
@@ -149,7 +149,6 @@ services:
       KAFKA_BROKERS: kafka:9092
       AQUARIUM_GRPC_ADDR: aquarium-service:9090
       SEED_ON_START: "false"
-      SCAN_INTERVAL_SECONDS: "15"
       CACHE_TTL_SECONDS: "60"
     ports:
       - "8081:8081"
@@ -168,15 +167,6 @@ services:
       - ./web/admin.html:/usr/share/nginx/html/admin.html:ro
       - ./web/swagger.html:/usr/share/nginx/html/swagger.html:ro
       - ./api/openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro
-
-  swagger-ui:
-    image: swaggerapi/swagger-ui:v5.17.14
-    ports:
-      - "8083:8080"
-    environment:
-      SWAGGER_JSON: /openapi.yaml
-    volumes:
-      - ./api/openapi.yaml:/openapi.yaml:ro
 
 volumes:
   pg0:

@@ -87,16 +87,6 @@ func NewGRPCTankClientFrom(c aquariumv1.AquariumServiceClient) *GRPCTankClient {
 }
 
 func tankFromProto(t *aquariumv1.Tank) domain.Tank {
-	ins := make([]domain.Inhabitant, 0, len(t.GetInhabitants()))
-	for _, in := range t.GetInhabitants() {
-		ins = append(ins, domain.Inhabitant{
-			ID:      in.GetId(),
-			Species: in.GetSpecies(),
-			Count:   int(in.GetCount()),
-			Notes:   in.GetNotes(),
-			TankID:  t.GetId(),
-		})
-	}
 	return domain.Tank{
 		ID:           t.GetId(),
 		OwnerID:      t.GetOwnerId(),
@@ -104,7 +94,6 @@ func tankFromProto(t *aquariumv1.Tank) domain.Tank {
 		VolumeLiters: t.GetVolumeLiters(),
 		TankType:     t.GetTankType(),
 		ShardIndex:   int(t.GetShardIndex()),
-		Inhabitants:  ins,
 	}
 }
 

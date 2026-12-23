@@ -26,6 +26,5 @@ type TankClient interface {
 }
 
 type EventPublisher interface {
-	PublishTaskDue(ctx context.Context, t domain.CareTask) error
 	PublishTaskCompleted(ctx context.Context, t domain.CareTask) error
 }

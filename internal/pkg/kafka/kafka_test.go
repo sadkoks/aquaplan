@@ -52,13 +52,13 @@ func TestNewPublisherAndConsumerConstruct(t *testing.T) {
 	p := NewPublisher([]string{"localhost:9092"})
 	require.NotNil(t, p)
 	require.NoError(t, p.Close())
-	c := NewConsumer([]string{"localhost:9092"}, "g", events.TopicTaskDue, func(context.Context, events.Envelope) error { return nil }, nil)
+	c := NewConsumer([]string{"localhost:9092"}, "g", events.TopicTaskCompleted, func(context.Context, events.Envelope) error { return nil }, nil)
 	require.NoError(t, c.Close())
 }
 
 func TestMemoryPublisher(t *testing.T) {
 	m := &MemoryPublisher{}
-	env, _ := events.NewEnvelope("e", events.TypeTaskDue, "t", time.Now(), events.TaskDuePayload{TaskID: "1"})
+	env, _ := events.NewEnvelope("e", events.TypeTaskCompleted, "t", time.Now(), events.TaskCompletedPayload{TaskID: "1"})
 	require.NoError(t, m.Publish(context.Background(), env))
 	require.Len(t, m.Snapshot(), 1)
 	require.NoError(t, m.Close())

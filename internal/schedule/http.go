@@ -25,7 +25,6 @@ func (h *HTTP) Routes() chi.Router {
 	r.Get("/api/v1/tanks/{id}/history", h.history)
 	r.Get("/api/v1/reminders", h.reminders)
 	r.Post("/api/v1/tasks/{id}/complete", h.complete)
-	r.Post("/api/v1/scanner/run", h.scan)
 	return r
 }
 
@@ -113,16 +112,4 @@ func (h *HTTP) complete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpserver.WriteJSON(w, http.StatusOK, out)
-}
-
-func (h *HTTP) scan(w http.ResponseWriter, r *http.Request) {
-	out, err := h.svc.ScanDue(r.Context())
-	if err != nil {
-		httpserver.WriteError(w, httpserver.StatusFrom(err), err)
-		return
-	}
-	if out == nil {
-		out = []domain.CareTask{}
-	}
-	httpserver.WriteJSON(w, http.StatusOK, map[string]any{"notified": out, "count": len(out)})
 }

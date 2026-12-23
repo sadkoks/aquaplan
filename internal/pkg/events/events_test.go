@@ -30,7 +30,7 @@ func TestNewEnvelopeValidation(t *testing.T) {
 	require.Error(t, err)
 	_, err = NewEnvelope("e", "", "a", time.Now(), map[string]string{})
 	require.Error(t, err)
-	_, err = NewEnvelope("e", TypeTaskDue, "", time.Now(), map[string]string{})
+	_, err = NewEnvelope("e", TypeTaskCompleted, "", time.Now(), map[string]string{})
 	require.Error(t, err)
 }
 
@@ -41,10 +41,7 @@ func TestParseAndTopicErrors(t *testing.T) {
 	require.Error(t, err)
 	_, err = TopicFor("nope")
 	require.Error(t, err)
-	topic, err := TopicFor(TypeTaskDue)
-	require.NoError(t, err)
-	require.Equal(t, TopicTaskDue, topic)
-	topic, err = TopicFor(TypeTaskCompleted)
+	topic, err := TopicFor(TypeTaskCompleted)
 	require.NoError(t, err)
 	require.Equal(t, TopicTaskCompleted, topic)
 }

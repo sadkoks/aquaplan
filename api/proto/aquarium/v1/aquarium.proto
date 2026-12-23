@@ -19,14 +19,6 @@ message Tank {
   double volume_liters = 4;
   string tank_type = 5;
   int32 shard_index = 6;
-  repeated Inhabitant inhabitants = 7;
-}
-
-message Inhabitant {
-  string id = 1;
-  string species = 2;
-  int32 count = 3;
-  string notes = 4;
 }
 
 message GetTankRequest {

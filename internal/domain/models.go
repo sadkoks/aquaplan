@@ -9,45 +9,19 @@ const (
 
 	KindWaterChange = "water_change"
 	KindFeeding     = "feeding"
-	KindFilter      = "filter"
-	KindTests       = "tests"
 
-	TaskPending      = "pending"
-	TaskDueNotified  = "due_notified"
-	TaskCompleted    = "completed"
-	TaskSkipped      = "skipped"
+	TaskPending   = "pending"
+	TaskCompleted = "completed"
 )
 
 type Tank struct {
-	ID           string        `json:"id"`
-	OwnerID      string        `json:"owner_id"`
-	Name         string        `json:"name"`
-	VolumeLiters float64       `json:"volume_liters"`
-	TankType     string        `json:"tank_type"`
-	ShardIndex   int           `json:"shard_index"`
-	CreatedAt    time.Time     `json:"created_at"`
-	Inhabitants  []Inhabitant  `json:"inhabitants,omitempty"`
-}
-
-type Inhabitant struct {
-	ID      string `json:"id"`
-	TankID  string `json:"tank_id"`
-	Species string `json:"species"`
-	Count   int    `json:"count"`
-	Notes   string `json:"notes,omitempty"`
-}
-
-type WaterParameters struct {
-	ID            string    `json:"id"`
-	TankID        string    `json:"tank_id"`
-	MeasuredAt    time.Time `json:"measured_at"`
-	PH            *float64  `json:"ph,omitempty"`
-	TemperatureC  *float64  `json:"temperature_c,omitempty"`
-	Ammonia       *float64  `json:"ammonia,omitempty"`
-	Nitrite       *float64  `json:"nitrite,omitempty"`
-	Nitrate       *float64  `json:"nitrate,omitempty"`
-	KH            *float64  `json:"kh,omitempty"`
-	GH            *float64  `json:"gh,omitempty"`
+	ID           string    `json:"id"`
+	OwnerID      string    `json:"owner_id"`
+	Name         string    `json:"name"`
+	VolumeLiters float64   `json:"volume_liters"`
+	TankType     string    `json:"tank_type"`
+	ShardIndex   int       `json:"shard_index"`
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 type CareSchedule struct {
@@ -86,7 +60,5 @@ func AllowedKinds() map[string]struct{} {
 	return map[string]struct{}{
 		KindWaterChange: {},
 		KindFeeding:     {},
-		KindFilter:      {},
-		KindTests:       {},
 	}
 }

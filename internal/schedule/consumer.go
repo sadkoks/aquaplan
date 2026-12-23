@@ -18,10 +18,6 @@ func HandleEnvelope(svc *Service, log *slog.Logger) func(ctx context.Context, en
 			err := svc.HandleTankCreated(ctx, env.AquariumID)
 			svc.InvalidateOnEvent(ctx, env.AquariumID)
 			return err
-		case events.TypeTaskDue:
-			log.Info("task.due received", "aquarium_id", env.AquariumID, "event_id", env.EventID)
-			svc.InvalidateOnEvent(ctx, env.AquariumID)
-			return nil
 		case events.TypeTaskCompleted:
 			log.Info("task.completed received", "aquarium_id", env.AquariumID, "event_id", env.EventID)
 			svc.InvalidateOnEvent(ctx, env.AquariumID)
