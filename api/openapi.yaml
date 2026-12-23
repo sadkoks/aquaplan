@@ -1,10 +1,6 @@
 openapi: 3.0.3
 info:
   title: AquaPlan API
-  description: |
-    REST-демо сервиса планирования ухода за аквариумами.
-    Синхронные вызовы между сервисами идут по gRPC, события — через Apache Kafka.
-    Шардирование PostgreSQL: `shard_index = fnv32a(aquarium_id) % 2`.
   version: 1.0.0
 servers:
   - url: http://localhost:8082
